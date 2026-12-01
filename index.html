@@ -359,46 +359,274 @@ document.getElementById("rsvpForm").addEventListener("submit", async event => {
   setStatus("Sedang mengirim RSVP. Mohon tunggu konfirmasi penyimpanan.", "pending");
   try {
     const body = new URLSearchParams({action:"rsvp",requestId,nama,kehadiran,ucapan});
-    await fetch(APPS_SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:body.toString()});
-    await waitForSaved(requestId);
-    form.reset();
-    setStatus("✓ RSVP berhasil tersimpan. Terima kasih atas konfirmasi, ucapan, dan doa Anda!", "success");
-    loadRsvpStats();
-  } catch(error) {
-    setStatus("Belum terkonfirmasi: " + error.message + " Isian tetap ada. Jangan tutup halaman; periksa koneksi lalu coba kembali.", "error");
-  } finally {
-    button.disabled = false;
-    button.textContent = "Kirim RSVP";
-  }
-});
 
-/* Statistik RSVP: jumlah hadir/tidak hadir dibaca langsung dari Spreadsheet. */
-function loadRsvpStats() {
-  if(!APPS_SCRIPT_URL.startsWith("https://script.google.com/macros/s/") || !APPS_SCRIPT_URL.endsWith("/exec")) return;
-  const callback = "rsvpStatsCallback_" + Date.now() + Math.random().toString(36).slice(2,6);
-  const script = document.createElement("script");
-  window[callback] = data => {
+/* ==========================================================
+   SISTEM RSVP NATAL BNKP JEMAAT BANDUNG BARAT RESORT 45
+   ========================================================== */
+
+function setStatus(message, type) {
+  const el = document.getElementById("rsvpStatus");
+  el.textContent = message;
+  el.className = "status" + (type ? " " + type : "");
+}
+
+function newRequestId() {
+  return "rsvp_" + Date.now() + "_" +
+    Math.random().toString(36).slice(2, 10);
+}
+
+/* Memeriksa status penyimpanan melalui JSONP. */
+function queryStatus(id) {
+  return new Promise((resolve, reject) => {
+    const callback =
+      "rsvpStatusCallback_" +
+      id.replace(/[^a-zA-Z0-9_]/g, "");
+
+    const script = document.createElement("script");
+    let finished = false;
+
+    const cleanup = () => {
+      script.remove();
+      try {
+        delete window[callback];
+      } catch (e) {}
+    };
+
+    const timeout = setTimeout(() => {
+      if (finished) return;
+      finished = true;
+      cleanup();
+      reject(new Error("Waktu pemeriksaan status habis."));
+    }, 10000);
+
+    window[callback] = data => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timeout);
+      cleanup();
+      resolve(data);
+    };
+
+    script.onerror = () => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timeout);
+      cleanup();
+      reject(new Error("Gagal membaca respons server."));
+    };
+
+    script.src =
+      APPS_SCRIPT_URL +
+      "?action=status&id=" + encodeURIComponent(id) +
+      "&callback=" + encodeURIComponent(callback) +
+      "&t=" + Date.now();
+
+    document.body.appendChild(script);
+  });
+}
+
+/* Menunggu konfirmasi penyimpanan dari Apps Script. */
+async function waitForSaved(id) {
+  let lastError = null;
+
+  for (let i = 0; i < 20; i++) {
     try {
-      if(!data || !data.ok) return;
+      const result = await queryStatus(id);
+
+      if (result && result.ready) {
+        if (result.ok) return result;
+
+        throw new Error(
+          result.message || "Data gagal disimpan."
+        );
+      }
+    } catch (error) {
+      lastError = error;
+    }
+
+    await new Promise(resolve => setTimeout(resolve, 1500));
+  }
+
+  throw new Error(
+    lastError
+      ? "Server belum memberikan konfirmasi. " + lastError.message
+      : "Konfirmasi penyimpanan belum diterima."
+  );
+}
+
+/* Mengirim RSVP ke Google Spreadsheet. */
+document.getElementById("rsvpForm").addEventListener(
+  "submit",
+  async event => {
+    event.preventDefault();
+
+    const form = event.currentTarget;
+    const button = document.getElementById("sendButton");
+
+    const nama =
+      document.getElementById("guestName").value.trim();
+
+    const kehadiran =
+      document.getElementById("attendance").value;
+
+    const ucapan =
+      document.getElementById("guestMessage").value.trim();
+
+    if (!nama || !kehadiran || !ucapan) {
+      setStatus(
+        "Mohon lengkapi nama, kehadiran, serta ucapan dan doa.",
+        "error"
+      );
+      return;
+    }
+
+    if (
+      !APPS_SCRIPT_URL.startsWith(
+        "https://script.google.com/macros/s/"
+      ) ||
+      !APPS_SCRIPT_URL.endsWith("/exec")
+    ) {
+      setStatus("URL Apps Script belum benar.", "error");
+      return;
+    }
+
+    const requestId = newRequestId();
+
+    button.disabled = true;
+    button.textContent = "Mengirim...";
+
+    setStatus(
+      "Sedang mengirim RSVP. Mohon tunggu konfirmasi.",
+      "pending"
+    );
+
+    try {
+      const body = new URLSearchParams({
+        action: "rsvp",
+        requestId: requestId,
+        nama: nama,
+        kehadiran: kehadiran,
+        ucapan: ucapan
+      });
+
+      await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: {
+          "Content-Type":
+            "application/x-www-form-urlencoded;charset=UTF-8"
+        },
+        body: body.toString()
+      });
+
+      const result = await waitForSaved(requestId);
+
+      if (!result || !result.ok) {
+        throw new Error("Penyimpanan belum terkonfirmasi.");
+      }
+
+      form.reset();
+
+      setStatus(
+        "✓ RSVP berhasil tersimpan. Terima kasih atas konfirmasi, ucapan, dan doa Anda!",
+        "success"
+      );
+
+      loadRsvpStats();
+
+    } catch (error) {
+      setStatus(
+        "Belum terkonfirmasi: " +
+        error.message +
+        " Isian tetap ada. Periksa koneksi dan status Spreadsheet.",
+        "error"
+      );
+
+    } finally {
+      button.disabled = false;
+      button.textContent = "Kirim RSVP";
+    }
+  }
+);
+
+/* ==========================================================
+   STATISTIK RSVP
+   ========================================================== */
+
+function loadRsvpStats() {
+  if (
+    !APPS_SCRIPT_URL.startsWith(
+      "https://script.google.com/macros/s/"
+    )
+  ) return;
+
+  const callback =
+    "rsvpStatsCallback_" +
+    Date.now() +
+    Math.random().toString(36).slice(2, 6);
+
+  const script = document.createElement("script");
+
+  let finished = false;
+
+  const cleanup = () => {
+    script.remove();
+
+    try {
+      delete window[callback];
+    } catch (e) {}
+  };
+
+  window[callback] = data => {
+    if (finished) return;
+    finished = true;
+
+    try {
+      if (!data || !data.ok) return;
+
       const hadir = Number(data.hadir || 0);
       const tidak = Number(data.tidakHadir || 0);
-      const total = Number(data.total || (hadir + tidak));
-      document.getElementById("totalHadir").textContent = hadir;
-      document.getElementById("totalTidakHadir").textContent = tidak;
-      document.getElementById("totalResponden").textContent = "Total konfirmasi: " + total + " orang";
-      document.getElementById("barHadir").style.width = (total ? hadir / total * 100 : 0) + "%";
-      document.getElementById("barTidakHadir").style.width = (total ? tidak / total * 100 : 0) + "%";
+      const total = Number(data.total || hadir + tidak);
+
+      document.getElementById("totalHadir").textContent =
+        hadir;
+
+      document.getElementById("totalTidakHadir").textContent =
+        tidak;
+
+      document.getElementById("totalResponden").textContent =
+        "Total konfirmasi: " + total + " orang";
+
+      document.getElementById("barHadir").style.width =
+        (total ? hadir / total * 100 : 0) + "%";
+
+      document.getElementById("barTidakHadir").style.width =
+        (total ? tidak / total * 100 : 0) + "%";
+
     } finally {
-      script.remove();
-      try { delete window[callback]; } catch(e) {}
+      cleanup();
     }
   };
-  script.onerror = () => { script.remove(); try { delete window[callback]; } catch(e) {} };
-  script.src = APPS_SCRIPT_URL + "?action=stats&callback=" + encodeURIComponent(callback) + "&t=" + Date.now();
+
+  script.onerror = () => {
+    if (finished) return;
+    finished = true;
+    cleanup();
+  };
+
+  script.src =
+    APPS_SCRIPT_URL +
+    "?action=stats&callback=" +
+    encodeURIComponent(callback) +
+    "&t=" + Date.now();
+
   document.body.appendChild(script);
 }
+
+/* Memuat statistik saat halaman dibuka dan setiap 30 detik. */
 loadRsvpStats();
 setInterval(loadRsvpStats, 30000);
+
 
 /* Musik: browser meminta interaksi pengguna sebelum audio dapat diputar. */
 const music = document.getElementById("bgMusic");
