@@ -1,426 +1,267 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#073b79">
-<title>Undangan Perayaan Natal</title>
-<!-- Ganti URL di bawah dengan URL publik gambar 10.jpg saat website di-hosting.
-     Gambar ini hanya untuk preview tautan, bukan halaman pembuka. -->
-<meta property="og:title" content="Undangan Perayaan Natal BNKP Jemaat Bandung Barat Resort 45">
-<meta property="og:description" content="Dengan sukacita, kami mengundang Bapak/Ibu/Saudara/i merayakan Natal bersama.">
-<meta property="og:image" content="assets/10.jpg">
-<meta property="og:type" content="website">
-<style>
-:root{--gold:#f6d77c;--navy:#062e68;--ink:#073d86;--white:#fff}
-*{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#06152d;color:#fff;font-family:Arial,Helvetica,sans-serif}
-button,input,select,textarea{font:inherit}
-#stage{position:relative;width:100vw;height:100dvh;overflow:hidden;background:#06152d}
-.page{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#06152d}
-.page.active{display:flex}
-.video-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#06152d}
-.canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,56.25dvh);height:min(100dvh,177.7778vw);aspect-ratio:9/16;overflow:hidden}
-.tap-next{position:absolute;inset:0;z-index:2;background:transparent;border:0}
-/* Nama penerima: kartu ringkas bernuansa Natal, tepat di bawah amplop Video 1. */
-.recipient-overlay{left:50%;top:78%;transform:translateX(-50%);width:max-content;max-width:86%;padding:7px 25px 8px;text-align:center;color:#111;background:rgba(255,255,255,.97);border:1.5px solid #c99a35;border-radius:11px;box-shadow:0 2px 8px rgba(0,20,55,.20),inset 0 0 0 1px rgba(255,255,255,.9);pointer-events:none;font-family:"Times New Roman",Times,serif}
-.recipient-overlay:before,.recipient-overlay:after{position:absolute;transform:translateX(-50%);line-height:1}
-.recipient-overlay:before{content:"🎅";left:50%;top:-17px;font-family:Arial,sans-serif;font-size:22px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.18))}
-.recipient-overlay:after{content:"✦";right:6px;top:50%;transform:translateY(-50%);font-family:serif;color:#b88928;font-size:14px}
-.recipient-label{font-family:"Times New Roman",Times,serif;font-size:10pt;font-weight:normal;margin:0 0 2px;color:#111}
-.recipient-name{font-family:"Times New Roman",Times,serif;font-size:15pt;font-weight:normal;line-height:1.12;overflow-wrap:anywhere;margin:0;color:#111;text-shadow:none}
-.overlay{position:absolute;z-index:3;color:#073d86;text-align:center}
-.panel{width:100%;height:100%;padding:4%;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:auto}
-.panel h1{margin:0 0 3%;font-size:clamp(17px,3.2vh,29px);color:#063b85}
-.panel p{margin:1.5% 0;line-height:1.4}
-/* Countdown mengikuti bidang kosong tepat di bawah tulisan DESEMBER 2026 pada desain. */
-.countdown-overlay{left:9%;top:54%;width:82%;height:20%}
-.countdown-overlay .panel{justify-content:center;padding:0 2%;overflow:hidden}
-.count-grid{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(3px,1vw,8px);margin:0 0 2%}
-.count-box{background:rgba(255,255,255,.80);border:1px solid rgba(10,68,130,.18);border-radius:9px;padding:clamp(5px,1.2vh,12px) 2px;color:#073d86;box-shadow:0 2px 7px #164a8820}
-.count-num{font-size:clamp(16px,3.1vh,29px);font-weight:800;line-height:1.1}
-.count-label{font-size:clamp(8px,1.25vh,12px);margin-top:4px}
-.count-caption{font-size:clamp(9px,1.3vh,12px);color:#174b88;margin:1% 0 0!important}
-.location-overlay{left:10%;top:20%;width:80%;height:61%}
-.location-overlay .panel{justify-content:flex-start;padding:8% 5% 5%}
-.location-title{font-size:clamp(18px,3.2vh,29px);font-weight:800;margin:0 0 3%}
-.address{font-size:clamp(11px,1.8vh,15px);font-weight:600;margin-bottom:3%}
-.map-frame{display:block;width:100%;height:clamp(120px,25vh,245px);border:2px solid #e4bd60;border-radius:9px;background:#eaf4ff}
-.map-placeholder{width:100%;height:clamp(120px,25vh,245px);display:flex;align-items:center;justify-content:center;padding:12px;border:2px dashed #d9ad4d;border-radius:9px;background:rgba(255,255,255,.8);color:#164a88;font-size:12px}
-.action{display:inline-flex;align-items:center;justify-content:center;margin-top:8px;padding:9px 14px;border:0;border-radius:22px;background:#f6d77c;color:#12396f;font-weight:700;text-decoration:none;font-size:clamp(11px,1.6vh,14px)}
-.rsvp-overlay{left:9%;top:23%;width:82%;height:56%}
-.rsvp-overlay .panel{justify-content:flex-start;padding:3% 6% 3%;gap:clamp(5px,1vh,10px)}
-.rsvp-form{width:100%;display:flex;flex-direction:column;gap:clamp(5px,.8vh,8px)}
-.field{width:100%;border:1px solid #c7d9ec;border-radius:8px;padding:7px 10px;background:rgba(255,255,255,.94);color:#153e70;font-size:16px;min-height:35px;outline:none}
-textarea.field{height:clamp(48px,8.5vh,82px);resize:vertical}
-.field::placeholder{color:#6684a6}
-.send-btn{border:0;border-radius:22px;background:#073e89;color:white;font-weight:700;padding:8px 16px;min-height:35px;cursor:pointer}
-.send-btn:disabled{opacity:.6}
-.status{font-size:clamp(9px,1.25vh,12px);font-weight:700;min-height:18px;line-height:1.25;color:#174b88;margin:0}
-.status.success{color:#146b37}.status.error{color:#a32323}.status.pending{color:#845c00}
-.rsvp-stats{width:100%;color:#073d86;background:rgba(255,255,255,.70);border:1px solid #d5e5f4;border-radius:9px;padding:7px 9px;display:grid;grid-template-columns:1fr 1fr;gap:5px 10px}
-.stats-heading{grid-column:1/-1;font-weight:800;font-size:clamp(10px,1.35vh,13px);text-align:center}
-.stat-number{font-size:clamp(15px,2.2vh,21px);font-weight:900;line-height:1.1}
-.stat-label{font-size:clamp(8px,1.15vh,11px)}
-.stat-item{text-align:center}
-.stats-bar{grid-column:1/-1;height:9px;display:flex;overflow:hidden;border-radius:20px;background:#e7edf5}
-.stats-present{width:0;background:#23864b;transition:width .3s}.stats-absent{width:0;background:#d18a35;transition:width .3s}
-.stats-legend{grid-column:1/-1;display:flex;justify-content:space-between;font-size:clamp(8px,1.05vh,10px)}
-.stats-total{grid-column:1/-1;text-align:center;font-size:clamp(8px,1.1vh,10px);color:#315b87}
-.page-nav{position:fixed;z-index:15;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(96vw,560px);display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px;padding:6px 5px;background:rgba(3,20,47,.78);border:1px solid rgba(255,255,255,.35);border-radius:18px;backdrop-filter:blur(8px);box-shadow:0 3px 14px rgba(0,0,0,.25)}
-.page-nav button{min-width:0;min-height:39px;padding:3px 1px;border:1px solid transparent;border-radius:11px;background:transparent;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer}
-.page-nav button .nav-icon{font-size:17px;line-height:1.05}
-.page-nav button .nav-label{font-size:8px;line-height:1.1;white-space:nowrap}
-.page-nav button.active{background:#f6d77c;color:#12396f;border-color:#fff2}
-.page-nav button:focus-visible{outline:2px solid #fff;outline-offset:2px}
-@media(max-width:360px){.page-nav{gap:1px;padding:5px 3px}.page-nav button .nav-icon{font-size:15px}.page-nav button .nav-label{font-size:7px}}
-#musicButton{position:fixed;z-index:20;right:12px;top:12px;border:1px solid #fff8;background:#061d42aa;color:#fff;border-radius:20px;padding:8px 12px;font-size:12px}
-@media(max-height:620px){.countdown-overlay{top:54%;height:20%}.location-overlay{top:17%;height:65%}.rsvp-overlay{top:22%;height:60%}.map-frame,.map-placeholder{height:105px}.rsvp-overlay .panel{padding:2% 5%}.field{min-height:31px;padding:5px 8px}textarea.field{height:45px}.rsvp-stats{padding:4px 7px}}
-</style>
-</head>
-<body>
-<div id="stage">
-  <!-- Halaman 1 langsung video 1; 10.jpg hanya metadata preview tautan. -->
-  <section class="page active" id="page1">
-    <video class="video-bg" src="assets/1.mp4" autoplay muted playsinline preload="auto"></video>
-    <div class="canvas">
-      <div class="overlay recipient-overlay">
-        <p class="recipient-label">Kepada Yth.</p>
-        <p class="recipient-name" id="recipientName">Bapak/Ibu/Saudara/i</p>
-      </div>
-    </div>
-  </section>
-  <section class="page" id="page2">
-    <video class="video-bg" src="assets/2.mp4" muted playsinline preload="metadata"></video>
-  </section>
-  <section class="page" id="page3"><video class="video-bg" src="assets/3.mp4" muted playsinline preload="metadata"></video></section>
-  <section class="page" id="page4"><video class="video-bg" src="assets/4.mp4" muted playsinline preload="metadata"></video></section>
 
-  <!-- VIDEO 5: Countdown. Konten diposisikan pada bidang kosong desain countdown. -->
-  <section class="page" id="page5">
-    <video class="video-bg" src="assets/5.mp4" muted playsinline loop preload="metadata"></video>
-    <div class="canvas">
-      <div class="overlay countdown-overlay">
-        <div class="panel">
-          <div class="count-grid">
-            <div class="count-box"><div class="count-num" id="days">--</div><div class="count-label">Hari</div></div>
-            <div class="count-box"><div class="count-num" id="hours">--</div><div class="count-label">Jam</div></div>
-            <div class="count-box"><div class="count-num" id="minutes">--</div><div class="count-label">Menit</div></div>
-            <div class="count-box"><div class="count-num" id="seconds">--</div><div class="count-label">Detik</div></div>
-          </div>
-          <p class="count-caption">Sampai kita merayakan kasih dan sukacita Natal bersama.</p>
-        </div>
-      </div>
-    </div>
-  </section>
+/* ==========================================================
+   SISTEM RSVP NATAL BNKP JEMAAT BANDUNG BARAT RESORT 45
+   ========================================================== */
 
-  <!-- VIDEO 6: Lokasi dan Google Maps. -->
-  <section class="page" id="page6">
-    <video class="video-bg" src="assets/6.mp4" muted playsinline loop preload="metadata"></video>
-    <div class="canvas">
-      <div class="overlay location-overlay">
-        <div class="panel">
-          <h2 class="location-title">Lokasi Perayaan</h2>
-          <div class="address" id="churchAddress">Alamat gereja akan ditambahkan.</div>
-          <div id="mapPlaceholder" class="map-placeholder">Peta lokasi akan tampil setelah alamat gereja dimasukkan.</div>
-          <iframe id="mapFrame" class="map-frame" title="Peta lokasi gereja" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade" hidden></iframe>
-          <a id="mapLink" class="action" href="#" target="_blank" rel="noopener" hidden>Buka Petunjuk Arah</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- VIDEO 7: Satu formulir RSVP, tanpa buku tamu terpisah. -->
-  <section class="page" id="page7">
-    <video class="video-bg" src="assets/7.mp4" muted playsinline loop preload="metadata"></video>
-    <div class="canvas">
-      <div class="overlay rsvp-overlay">
-        <div class="panel">
-          <form class="rsvp-form" id="rsvpForm">
-            <input class="field" id="guestName" name="nama" type="text" maxlength="100" placeholder="Nama lengkap" autocomplete="name" required>
-            <select class="field" id="attendance" name="kehadiran" required>
-              <option value="">Konfirmasi kehadiran</option>
-              <option value="Hadir">Ya, saya akan hadir</option>
-              <option value="Tidak Hadir">Maaf, saya tidak dapat hadir</option>
-            </select>
-            <textarea class="field" id="guestMessage" name="ucapan" maxlength="1000" placeholder="Ucapan dan doa Natal..." required></textarea>
-            <button class="send-btn" id="sendButton" type="submit">Kirim RSVP</button>
-            <div class="status" id="rsvpStatus" role="status" aria-live="polite"></div>
-          </form>
-          <div class="rsvp-stats" aria-live="polite" aria-label="Statistik konfirmasi kehadiran">
-            <div class="stats-heading">Statistik Konfirmasi Kehadiran</div>
-            <div class="stat-item"><div class="stat-number" id="totalHadir">0</div><div class="stat-label">Hadir</div></div>
-            <div class="stat-item"><div class="stat-number" id="totalTidakHadir">0</div><div class="stat-label">Tidak Hadir</div></div>
-            <div class="stats-bar" role="img" aria-label="Bagan perbandingan hadir dan tidak hadir"><div class="stats-present" id="barHadir"></div><div class="stats-absent" id="barTidakHadir"></div></div>
-            <div class="stats-legend"><span>● Hadir</span><span>● Tidak Hadir</span></div>
-            <div class="stats-total" id="totalResponden">Total konfirmasi: 0 orang</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="page" id="page8"><video class="video-bg" src="assets/8.mp4" muted playsinline preload="metadata"></video></section>
-  <section class="page" id="page9"><video class="video-bg" src="assets/9.mp4" muted playsinline preload="metadata"></video></section>
-
-  <nav class="page-nav" id="pageNav" aria-label="Navigasi halaman undangan">
-    <button type="button" data-page="1" class="active" aria-label="Halaman 1: Pembuka" title="Pembuka"><span class="nav-icon">✉</span><span class="nav-label">Awal</span></button>
-    <button type="button" data-page="2" aria-label="Halaman 2: Sampul" title="Sampul"><span class="nav-icon">❄</span><span class="nav-label">Sampul</span></button>
-    <button type="button" data-page="3" aria-label="Halaman 3: Tema dan subtema" title="Tema"><span class="nav-icon">✦</span><span class="nav-label">Tema</span></button>
-    <button type="button" data-page="4" aria-label="Halaman 4: Salam undangan" title="Undangan"><span class="nav-icon">♡</span><span class="nav-label">Salam</span></button>
-    <button type="button" data-page="5" aria-label="Halaman 5: Countdown" title="Countdown"><span class="nav-icon">◷</span><span class="nav-label">Waktu</span></button>
-    <button type="button" data-page="6" aria-label="Halaman 6: Lokasi" title="Lokasi"><span class="nav-icon">⌖</span><span class="nav-label">Lokasi</span></button>
-    <button type="button" data-page="7" aria-label="Halaman 7: RSVP" title="RSVP"><span class="nav-icon">✓</span><span class="nav-label">RSVP</span></button>
-    <button type="button" data-page="8" aria-label="Halaman 8: Terima kasih" title="Terima kasih"><span class="nav-icon">♡</span><span class="nav-label">Terima</span></button>
-    <button type="button" data-page="9" aria-label="Halaman 9: Penutup" title="Penutup"><span class="nav-icon">★</span><span class="nav-label">Akhir</span></button>
-  </nav>
-</div>
-<button id="musicButton" type="button">♫ Putar Musik</button>
-<audio id="bgMusic" src="music/natal.mp3" loop preload="none"></audio>
-
-<script>
-/* ================= PENGATURAN YANG PERLU DIISI ================= */
-const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyaIojyxA3o1xu8x6H8-uXm91PPjljxFYapOFT06DKmEKChgjda3wHnkMHh1rKYQrXp/exec";
-const CHURCH_ADDRESS = "Gedung Pussen Arhanud, Jl. Sriwijaya Raya No.1 Kota Cimahi"; // Contoh: BNKP Jemaat Bandung Barat, alamat lengkap, Indonesia
-const GOOGLE_MAPS_URL = "https://share.google/sy4TV3iMWg62gKOrThttps://share.google/sy4TV3iMWg62gKOrT"; // Opsional: tautan Google Maps langsung
-const EVENT_DATE = "2026-12-25T15:30:00+07:00";
-/* ================================================================ */
-
-const pages = Array.from(document.querySelectorAll(".page"));
-let currentPage = 1;
-
-/* Nama penerima dibaca dari parameter tautan ?to=Nama%20Penerima.
-   Contoh: https://alamat-website-anda/?to=Keluarga%20Bapak%20Andi */
-function setupRecipientName() {
-  const params = new URLSearchParams(window.location.search);
-  const rawName = (params.get("to") || params.get("penerima") || "").trim();
-  const recipient = document.getElementById("recipientName");
-  if (!rawName) {
-    recipient.textContent = "Bapak/Ibu/Saudara/i";
-    return;
-  }
-  // Batasi panjang dan tampilkan sebagai teks biasa, bukan HTML.
-  recipient.textContent = rawName.slice(0, 100);
-}
-setupRecipientName();
-
-function showPage(number) {
-  currentPage = Math.max(1, Math.min(9, number));
-  pages.forEach((page, index) => {
-    const active = index + 1 === currentPage;
-    page.classList.toggle("active", active);
-    const video = page.querySelector("video");
-    if (!video) return;
-    if (active) {
-      video.currentTime = 0;
-      const promise = video.play();
-      if (promise && promise.catch) promise.catch(() => {});
-    } else {
-      video.pause();
-    }
-  });
-  document.querySelectorAll("#pageNav button").forEach(button => {
-    const active = Number(button.dataset.page) === currentPage;
-    button.classList.toggle("active", active);
-    if(active) button.setAttribute("aria-current", "page");
-    else button.removeAttribute("aria-current");
-  });
-}
-document.querySelectorAll("#pageNav button").forEach(button => {
-  button.addEventListener("click", () => {
-    if(currentPage === 1 && !musicStartedByVisitor) startBackgroundMusic();
-    showPage(Number(button.dataset.page));
-  });
-});
-
-/* Navigasi gulir vertikal: geser ke atas untuk halaman berikutnya,
-   geser ke bawah untuk kembali. Roda mouse juga didukung. */
-let lastGestureAt = 0;
-function navigateByGesture(delta) {
-  const now = Date.now();
-  if(Math.abs(delta) < 42 || now - lastGestureAt < 650) return;
-  lastGestureAt = now;
-  if(currentPage === 1 && !musicStartedByVisitor) startBackgroundMusic();
-  showPage(currentPage + (delta > 0 ? 1 : -1));
-}
-let touchStartY = null;
-document.getElementById("stage").addEventListener("touchstart", event => {
-  if(event.target.closest("#pageNav,button,input,select,textarea,a")) { touchStartY = null; return; }
-  touchStartY = event.changedTouches[0].clientY;
-},{passive:true});
-document.getElementById("stage").addEventListener("touchend", event => {
-  if(touchStartY === null) return;
-  const delta = touchStartY - event.changedTouches[0].clientY;
-  navigateByGesture(delta);
-  touchStartY = null;
-},{passive:true});
-document.getElementById("stage").addEventListener("wheel", event => {
-  if(event.target.closest("#pageNav,input,select,textarea")) return;
-  navigateByGesture(event.deltaY);
-},{passive:true});
-document.addEventListener("keydown", event => {
-  if(["INPUT","TEXTAREA","SELECT"].includes(document.activeElement?.tagName)) return;
-  if(event.key === "ArrowDown" || event.key === "PageDown") { event.preventDefault(); showPage(currentPage+1); }
-  if(event.key === "ArrowUp" || event.key === "PageUp") { event.preventDefault(); showPage(currentPage-1); }
-});
-
-/* Video halaman 1-4 dan 8-9 dapat diketuk untuk melanjutkan.
-   Tombol navigasi tetap tersedia pada semua halaman. */
-[1,2,3,4,8,9].forEach(n => {
-  const video = document.querySelector(`#page${n} video`);
-  video.addEventListener("click", () => showPage(n === 9 ? 1 : n + 1));
-});
-
-function updateCountdown() {
-  const distance = new Date(EVENT_DATE).getTime() - Date.now();
-  const values = distance <= 0
-    ? [0,0,0,0]
-    : [Math.floor(distance/86400000),Math.floor(distance%86400000/3600000),Math.floor(distance%3600000/60000),Math.floor(distance%60000/1000)];
-  ["days","hours","minutes","seconds"].forEach((id,i) => document.getElementById(id).textContent = String(values[i]).padStart(2,"0"));
-}
-updateCountdown();
-setInterval(updateCountdown,1000);
-
-function setupLocation() {
-  const address = document.getElementById("churchAddress");
-  const frame = document.getElementById("mapFrame");
-  const placeholder = document.getElementById("mapPlaceholder");
-  const link = document.getElementById("mapLink");
-  if (CHURCH_ADDRESS.trim()) {
-    address.textContent = CHURCH_ADDRESS;
-    frame.src = "https://www.google.com/maps?q=" + encodeURIComponent(CHURCH_ADDRESS) + "&output=embed";
-    frame.hidden = false;
-    placeholder.hidden = true;
-  }
-  if (GOOGLE_MAPS_URL.trim()) {
-    link.href = GOOGLE_MAPS_URL;
-    link.hidden = false;
-  } else if (CHURCH_ADDRESS.trim()) {
-    link.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(CHURCH_ADDRESS);
-    link.hidden = false;
-  }
-}
-setupLocation();
-
-/* RSVP: form hanya dikosongkan setelah Apps Script mengonfirmasi
-   bahwa baris sudah benar-benar tersimpan di Spreadsheet. */
 function setStatus(message, type) {
   const el = document.getElementById("rsvpStatus");
   el.textContent = message;
   el.className = "status" + (type ? " " + type : "");
 }
+
 function newRequestId() {
-  return "rsvp_" + Date.now() + "_" + Math.random().toString(36).slice(2,10);
+  return "rsvp_" + Date.now() + "_" +
+    Math.random().toString(36).slice(2, 10);
 }
+
+/* Memeriksa status penyimpanan melalui JSONP. */
 function queryStatus(id) {
-  return new Promise((resolve,reject) => {
-    const callback = "rsvpStatusCallback_" + id.replace(/[^a-zA-Z0-9_]/g,"");
+  return new Promise((resolve, reject) => {
+    const callback =
+      "rsvpStatusCallback_" +
+      id.replace(/[^a-zA-Z0-9_]/g, "");
+
     const script = document.createElement("script");
-    let done = false;
+    let finished = false;
+
     const cleanup = () => {
       script.remove();
-      try { delete window[callback]; } catch(e) {}
+      try {
+        delete window[callback];
+      } catch (e) {}
     };
-    window[callback] = data => { if(done)return; done=true; cleanup(); resolve(data); };
-    script.onerror = () => { if(done)return; done=true; cleanup(); reject(new Error("Tidak dapat memeriksa status ke server.")); };
-    script.src = APPS_SCRIPT_URL + "?action=status&id=" + encodeURIComponent(id) + "&callback=" + encodeURIComponent(callback) + "&t=" + Date.now();
+
+    const timeout = setTimeout(() => {
+      if (finished) return;
+      finished = true;
+      cleanup();
+      reject(new Error("Waktu pemeriksaan status habis."));
+    }, 10000);
+
+    window[callback] = data => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timeout);
+      cleanup();
+      resolve(data);
+    };
+
+    script.onerror = () => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timeout);
+      cleanup();
+      reject(new Error("Gagal membaca respons server."));
+    };
+
+    script.src =
+      APPS_SCRIPT_URL +
+      "?action=status&id=" + encodeURIComponent(id) +
+      "&callback=" + encodeURIComponent(callback) +
+      "&t=" + Date.now();
+
     document.body.appendChild(script);
   });
 }
-async function waitForSaved(id) {
-  for(let i=0;i<20;i++) {
-    const result = await queryStatus(id);
-    if(result && result.ready) {
-      if(result.ok) return result;
-      throw new Error(result.message || "Data gagal disimpan.");
-    }
-    await new Promise(resolve => setTimeout(resolve,900));
-  }
-  throw new Error("Belum ada konfirmasi penyimpanan. Isian tidak dihapus; silakan coba lagi.");
-}
-document.getElementById("rsvpForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  const form = event.currentTarget;
-  const button = document.getElementById("sendButton");
-  const nama = document.getElementById("guestName").value.trim();
-  const kehadiran = document.getElementById("attendance").value;
-  const ucapan = document.getElementById("guestMessage").value.trim();
-  if(!nama || !kehadiran || !ucapan) {
-    setStatus("Mohon lengkapi nama, konfirmasi kehadiran, serta ucapan dan doa.", "error");
-    return;
-  }
-  if(!APPS_SCRIPT_URL.startsWith("https://script.google.com/macros/s/") || !APPS_SCRIPT_URL.endsWith("/exec")) {
-    setStatus("Koneksi RSVP belum diatur. URL Web App Apps Script belum dimasukkan.", "error");
-    return;
-  }
-  const requestId = newRequestId();
-  button.disabled = true;
-  button.textContent = "Mengirim...";
-  setStatus("Sedang mengirim RSVP. Mohon tunggu konfirmasi penyimpanan.", "pending");
-  try {
-    const body = new URLSearchParams({action:"rsvp",requestId,nama,kehadiran,ucapan});
-    await fetch(APPS_SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:body.toString()});
-    await waitForSaved(requestId);
-    form.reset();
-    setStatus("✓ RSVP berhasil tersimpan. Terima kasih atas konfirmasi, ucapan, dan doa Anda!", "success");
-    loadRsvpStats();
-  } catch(error) {
-    setStatus("Belum terkonfirmasi: " + error.message + " Isian tetap ada. Jangan tutup halaman; periksa koneksi lalu coba kembali.", "error");
-  } finally {
-    button.disabled = false;
-    button.textContent = "Kirim RSVP";
-  }
-});
 
-/* Statistik RSVP: jumlah hadir/tidak hadir dibaca langsung dari Spreadsheet. */
-function loadRsvpStats() {
-  if(!APPS_SCRIPT_URL.startsWith("https://script.google.com/macros/s/") || !APPS_SCRIPT_URL.endsWith("/exec")) return;
-  const callback = "rsvpStatsCallback_" + Date.now() + Math.random().toString(36).slice(2,6);
-  const script = document.createElement("script");
-  window[callback] = data => {
+/* Menunggu konfirmasi penyimpanan dari Apps Script. */
+async function waitForSaved(id) {
+  let lastError = null;
+
+  for (let i = 0; i < 20; i++) {
     try {
-      if(!data || !data.ok) return;
+      const result = await queryStatus(id);
+
+      if (result && result.ready) {
+        if (result.ok) return result;
+
+        throw new Error(
+          result.message || "Data gagal disimpan."
+        );
+      }
+    } catch (error) {
+      lastError = error;
+    }
+
+    await new Promise(resolve => setTimeout(resolve, 1500));
+  }
+
+  throw new Error(
+    lastError
+      ? "Server belum memberikan konfirmasi. " + lastError.message
+      : "Konfirmasi penyimpanan belum diterima."
+  );
+}
+
+/* Mengirim RSVP ke Google Spreadsheet. */
+document.getElementById("rsvpForm").addEventListener(
+  "submit",
+  async event => {
+    event.preventDefault();
+
+    const form = event.currentTarget;
+    const button = document.getElementById("sendButton");
+
+    const nama =
+      document.getElementById("guestName").value.trim();
+
+    const kehadiran =
+      document.getElementById("attendance").value;
+
+    const ucapan =
+      document.getElementById("guestMessage").value.trim();
+
+    if (!nama || !kehadiran || !ucapan) {
+      setStatus(
+        "Mohon lengkapi nama, kehadiran, serta ucapan dan doa.",
+        "error"
+      );
+      return;
+    }
+
+    if (
+      !APPS_SCRIPT_URL.startsWith(
+        "https://script.google.com/macros/s/"
+      ) ||
+      !APPS_SCRIPT_URL.endsWith("/exec")
+    ) {
+      setStatus("URL Apps Script belum benar.", "error");
+      return;
+    }
+
+    const requestId = newRequestId();
+
+    button.disabled = true;
+    button.textContent = "Mengirim...";
+
+    setStatus(
+      "Sedang mengirim RSVP. Mohon tunggu konfirmasi.",
+      "pending"
+    );
+
+    try {
+      const body = new URLSearchParams({
+        action: "rsvp",
+        requestId: requestId,
+        nama: nama,
+        kehadiran: kehadiran,
+        ucapan: ucapan
+      });
+
+      await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: {
+          "Content-Type":
+            "application/x-www-form-urlencoded;charset=UTF-8"
+        },
+        body: body.toString()
+      });
+
+      const result = await waitForSaved(requestId);
+
+      if (!result || !result.ok) {
+        throw new Error("Penyimpanan belum terkonfirmasi.");
+      }
+
+      form.reset();
+
+      setStatus(
+        "✓ RSVP berhasil tersimpan. Terima kasih atas konfirmasi, ucapan, dan doa Anda!",
+        "success"
+      );
+
+      loadRsvpStats();
+
+    } catch (error) {
+      setStatus(
+        "Belum terkonfirmasi: " +
+        error.message +
+        " Isian tetap ada. Periksa koneksi dan status Spreadsheet.",
+        "error"
+      );
+
+    } finally {
+      button.disabled = false;
+      button.textContent = "Kirim RSVP";
+    }
+  }
+);
+
+/* ==========================================================
+   STATISTIK RSVP
+   ========================================================== */
+
+function loadRsvpStats() {
+  if (
+    !APPS_SCRIPT_URL.startsWith(
+      "https://script.google.com/macros/s/"
+    )
+  ) return;
+
+  const callback =
+    "rsvpStatsCallback_" +
+    Date.now() +
+    Math.random().toString(36).slice(2, 6);
+
+  const script = document.createElement("script");
+
+  let finished = false;
+
+  const cleanup = () => {
+    script.remove();
+
+    try {
+      delete window[callback];
+    } catch (e) {}
+  };
+
+  window[callback] = data => {
+    if (finished) return;
+    finished = true;
+
+    try {
+      if (!data || !data.ok) return;
+
       const hadir = Number(data.hadir || 0);
       const tidak = Number(data.tidakHadir || 0);
-      const total = Number(data.total || (hadir + tidak));
-      document.getElementById("totalHadir").textContent = hadir;
-      document.getElementById("totalTidakHadir").textContent = tidak;
-      document.getElementById("totalResponden").textContent = "Total konfirmasi: " + total + " orang";
-      document.getElementById("barHadir").style.width = (total ? hadir / total * 100 : 0) + "%";
-      document.getElementById("barTidakHadir").style.width = (total ? tidak / total * 100 : 0) + "%";
+      const total = Number(data.total || hadir + tidak);
+
+      document.getElementById("totalHadir").textContent =
+        hadir;
+
+      document.getElementById("totalTidakHadir").textContent =
+        tidak;
+
+      document.getElementById("totalResponden").textContent =
+        "Total konfirmasi: " + total + " orang";
+
+      document.getElementById("barHadir").style.width =
+        (total ? hadir / total * 100 : 0) + "%";
+
+      document.getElementById("barTidakHadir").style.width =
+        (total ? tidak / total * 100 : 0) + "%";
+
     } finally {
-      script.remove();
-      try { delete window[callback]; } catch(e) {}
+      cleanup();
     }
   };
-  script.onerror = () => { script.remove(); try { delete window[callback]; } catch(e) {} };
-  script.src = APPS_SCRIPT_URL + "?action=stats&callback=" + encodeURIComponent(callback) + "&t=" + Date.now();
+
+  script.onerror = () => {
+    if (finished) return;
+    finished = true;
+    cleanup();
+  };
+
+  script.src =
+    APPS_SCRIPT_URL +
+    "?action=stats&callback=" +
+    encodeURIComponent(callback) +
+    "&t=" + Date.now();
+
   document.body.appendChild(script);
 }
+
+/* Memuat statistik saat halaman dibuka dan setiap 30 detik. */
 loadRsvpStats();
 setInterval(loadRsvpStats, 30000);
-
-/* Musik: browser meminta interaksi pengguna sebelum audio dapat diputar. */
-const music = document.getElementById("bgMusic");
-const musicButton = document.getElementById("musicButton");
-let musicStartedByVisitor = false;
-async function startBackgroundMusic() {
-  if(!music.paused) return;
-  try {
-    await music.play();
-    musicStartedByVisitor = true;
-    musicButton.textContent = "Ⅱ Jeda Musik";
-  } catch(e) {
-    musicButton.textContent = "♫ Ketuk untuk Musik";
-  }
-}
-// Ketukan pertama pada Video 1 memulai musik tanpa langsung melewati video pembuka.
-document.querySelector("#page1 video").addEventListener("click", startBackgroundMusic);
-musicButton.addEventListener("click", async () => {
-  if(music.paused) await startBackgroundMusic();
-  else { music.pause(); musicButton.textContent = "♫ Putar Musik"; }
-});
-showPage(1);
-</script>
-</body>
-</html>
